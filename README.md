@@ -111,3 +111,25 @@ Dockerize the application
 
 📜 License
 This project is licensed under the MIT License
+
+## 🚀 Quick Production Deployment
+
+This repo includes Docker + Caddy config for one-command deployment with HTTPS.
+
+- Deployment docs: `DEPLOYMENT.md`
+- Reverse proxy + TLS config: `infra/Caddyfile`
+- Stack file: `docker-compose.yml`
+- Environment template: `.env.example`
+
+### Quick start
+
+```bash
+cp .env.example .env
+# edit .env with your free domain (e.g., DuckDNS) and email
+
+docker compose up -d --build
+```
+
+Then access:
+
+- `https://<your-domain>/employees`

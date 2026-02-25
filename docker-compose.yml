@@ -1,0 +1,47 @@
+services:
+  db:
+    image: postgres:16
+    container_name: employee-payroll-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-EmployeePayRoll}
+      POSTGRES_USER: ${POSTGRES_USER:-payroll_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+
+  app:
+    build: .
+    container_name: employee-payroll-app
+    restart: unless-stopped
+    depends_on:
+      - db
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-EmployeePayRoll}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-payroll_user}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-change_me}
+      SERVER_PORT: 8111
+    expose:
+      - "8111"
+
+  caddy:
+    image: caddy:2.8
+    container_name: employee-payroll-caddy
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN}
+      EMAIL: ${EMAIL}
+    volumes:
+      - ./infra/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  db_data:
+  caddy_data:
+  caddy_config:
